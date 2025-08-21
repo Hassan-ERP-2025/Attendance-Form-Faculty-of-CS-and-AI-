@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      // الإحداثيات بتاعة مكانك (مثال: كلية الحاسبات والذكاء الاصطناعي - جامعة القاهرة)
+      const targetLat = 30.386501063564403; 
+      const targetLon = 30.48800248647099; 
+      const radius = 0.3; // بالكيلومتر (300 متر مثلاً)
+ 
+      function getLocation() {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(checkPosition, showError);
+        } else {
+          document.body.innerHTML = "<h2>❌ جهازك لا يدعم GPS.</h2>";
+        }
+      }
+
+      function checkPosition(position) {
+        let lat = position.coords.latitude;
+        let lon = position.coords.longitude;
+
+        if (isInsideArea(lat, lon)) {
+          // ✅ لو جوه المكان → يحوله للفورم
+          window.location.href = "https://forms.gle/BhHV9Dvywd9QcXtR8";
+        } else {
+          // ❌ لو بره المكان
+          document.body.innerHTML = "<h2 style='color:red'>⚠ يجب أن تكون داخل الكلية لتسجيل الحضور.</h2>";
+        }
+      }
+
+      function isInsideArea(lat, lon) {
+        const R = 6371; // نصف قطر الأرض كم
+        const dLat = (lat - targetLat) * Math.PI / 180;
+        const dLon = (lon - targetLon) * Math.PI / 180;
+        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                  Math.cos(targetLat * Math.PI / 180) *
+                  Math.cos(lat * Math.PI / 180) *
+                  Math.sin(dLon/2) * Math.sin(dLon/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        const d = R * c;
+        return d <= radius;
+      }
+
+      function showError(error) {
+        document.body.innerHTML = "<h2 style='color:red'>⚠ لازم تسمح بالوصول لموقعك.</h2>";
+      }
+    </script>
+  </head>
+  <body onload="getLocation()">
+    <h3>⏳ جاري التحقق من موقعك...</h3>
+  </body>
+</html>
